@@ -15,7 +15,7 @@ export function makePlasma(doc: Document) {
     return a + (noise[(i+1) & 8191] - a)*u*u*(3-2*u);
   }
   function layer(scale:number, half:number, paint: (dust: (x:number,y:number,f:number)=>void)=>void, hot=false) {
-    const canvas=doc.createElement("canvas");
+    const canvas=doc.createDocumentFragment().createEl("canvas");
     const w=canvas.width=canvas.height=half*2;
     const ctx=canvas.getContext("2d")!;
     const flux=new Float32Array(w*w);
@@ -39,7 +39,7 @@ export function makePlasma(doc: Document) {
       pix[j+3]=255*min(1,v);
     }
     ctx.putImageData(photo,0,0);
-    const soft=doc.createElement("canvas");
+    const soft=doc.createDocumentFragment().createEl("canvas");
     soft.width=soft.height=w/4;
     const sm=soft.getContext("2d")!;
     sm.imageSmoothingQuality="medium";
@@ -48,7 +48,7 @@ export function makePlasma(doc: Document) {
     sm.globalCompositeOperation="source-in";
     sm.fillStyle=hot?"#42aaff":"#0a63ff";
     sm.fillRect(0,0,w/4,w/4);
-    const blur=doc.createElement("canvas");
+    const blur=doc.createDocumentFragment().createEl("canvas");
     blur.width=blur.height=w/4;
     const bl=blur.getContext("2d")!;
     ctx.save(); ctx.globalCompositeOperation="lighter";
@@ -119,7 +119,7 @@ export function makePlasma(doc: Document) {
   // Extract discontinuous, feathered light fragments. Each is attached
   // to its own tangent plane in world space, never a screen-space rim.
   const sheets=Array.from({length:27},(_,j)=>{
-    const canvas=doc.createElement('canvas')
+    const canvas=doc.createDocumentFragment().createEl('canvas')
     const w=canvas.width=336,h=canvas.height=296
     const pen=canvas.getContext('2d')!,a=(j*2.399963+.36)%tau
     pen.save()

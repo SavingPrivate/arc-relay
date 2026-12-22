@@ -74,11 +74,17 @@ export class OrbController {
     // Read only the optional native path color rules. Do not modify the native graph.
     let rules: {query:string;color:{rgb:number}}[]=[]
     try{
-      const raw=JSON.parse(await this.app.vault.adapter.read(this.app.vault.configDir+'/graph.json'))
-      if(Array.isArray(raw?.colorGroups))rules=raw.colorGroups.filter((g:unknown)=>{
-        const rule=g as {query?:unknown;color?:{rgb?:unknown}}
-        return typeof rule?.query==='string'&&typeof rule?.color?.rgb==='number'
-      })
+      const raw:unknown=JSON.parse(await this.app.vault.adapter.read(this.app.vault.configDir+'/graph.json'))
+      if(raw && typeof raw==='object' && 'colorGroups' in raw && Array.isArray(raw.colorGroups)){
+        const groups:unknown[]=raw.colorGroups
+        for(const rule of groups){
+          if(!rule || typeof rule!=='object' || !('query' in rule) || typeof rule.query!=='string' || !('color' in rule))continue
+          const color=rule.color
+          if(color && typeof color==='object' && 'rgb' in color && typeof color.rgb==='number'){
+            rules.push({query:rule.query,color:{rgb:color.rgb}})
+          }
+        }
+      }
     }catch{ /* A new vault may not have a graph configuration. */ }
     return buildGraph(this.app,rules)
   }

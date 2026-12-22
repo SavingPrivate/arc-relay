@@ -1,7 +1,7 @@
 {
   "id": "arc-relay",
   "name": "Arc Relay",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minAppVersion": "1.10.6",
   "description": "Turn your vault into a JARVIS-inspired workspace. Rotate a 3D globe of linked notes, trace paths between ideas and find files fast with a keyboard console. Includes the blue Signal theme.",
   "author": "Marc Rainone",

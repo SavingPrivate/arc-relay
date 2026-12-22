@@ -143,10 +143,10 @@ export function buildGraph(app: App, rules: ColorRule[] = []): Graph {
   // Key by the original folder, never its display name. An actual "Root"
   // folder and notes at the vault root are separate groups.
   const colors = folderColors(rules);
-  const compare = new Intl.Collator('en', { numeric: true }).compare;
+  const collator = new Intl.Collator('en', { numeric: true });
   const regions = files.map(file => folderOf(file.path, colors));
   const folders = [...new Set(regions)].sort((a, b) =>
-    a === b ? 0 : !a ? 1 : !b ? -1 : compare(a, b));
+    a === b ? 0 : !a ? 1 : !b ? -1 : collator.compare(a, b));
   const indices = new Map(folders.map((folder, index) => [folder, index]));
   const groups = folders.map((folder, index) => ({
     name: displayName(folder),

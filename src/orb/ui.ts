@@ -6,10 +6,9 @@ let serial = 0;
 export function createUI(root: HTMLElement, graph: Graph, controls: ViewControls, options: OrbOptions = ORB_DEFAULTS): SurfaceUI {
   const doc = root.ownerDocument, uid = 'aro-results-' + ++serial;
   function el<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, cls = '', value?: string) {
-    const node = doc.createElement(tag);
+    const node = parent.createEl(tag);
     if (cls) node.className = 'aro-' + cls;
     if (value !== undefined) node.textContent = value;
-    parent.append(node);
     return node;
   }
   function row(parent: HTMLElement, cls: string, value?: string) { return el(parent, 'div', cls, value); }
@@ -29,7 +28,7 @@ export function createUI(root: HTMLElement, graph: Graph, controls: ViewControls
   function dot(parent: HTMLElement, region: number) {
     const light = el(parent, 'span', 'dot');
     light.dataset.region = String(region);
-    light.style.color = state.palette==='folders' ? graph.groups[region]?.color || '#69def7' : ice[region%ice.length];
+    light.setCssStyles({color: state.palette==='folders' ? graph.groups[region]?.color || '#69def7' : ice[region%ice.length]});
   }
   const state: DisplayState = { selection:null, region:null, isolated:false, path:[], palette:options.palette, quiet:false };
   const reduced = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -61,20 +60,17 @@ export function createUI(root: HTMLElement, graph: Graph, controls: ViewControls
   tooltip.hidden = true;
   const header = row(shell,'header');
   const brand = row(header,'brand');
-  const mark = doc.createElementNS('http://www.w3.org/2000/svg','svg');
+  const mark = brand.createSvg('svg');
   mark.setAttribute('viewBox','0 0 44 44');
   mark.setAttribute('aria-hidden','true');
   function glyph(tag: 'circle'|'ellipse', attrs:Record<string,number|string>) {
-    const piece = doc.createElementNS(mark.namespaceURI, tag);
-    for(const [k,v] of Object.entries(attrs)) piece.setAttribute(k,String(v));
-    mark.append(piece);
+    mark.createSvg(tag, {attr: attrs});
   }
   const orbit = {cx:22, cy:22, stroke:'currentColor', fill:'none','stroke-width':1.45};
   glyph('circle',{...orbit,r:15.4});
   glyph('ellipse',{...orbit,rx:22.6,ry:6.1,transform:'rotate(-38 22 22)'});
   glyph('circle',{cx:22,cy:22,r:3.5,fill:'currentColor'});
   glyph('circle',{cx:15.1,cy:8.25,r:2.2,fill:'currentColor'});
-  brand.append(mark);
   const identity = row(brand,'identity');
   row(identity,'name','Arc Relay');
   const stats = row(identity,'stats');
@@ -105,7 +101,7 @@ export function createUI(root: HTMLElement, graph: Graph, controls: ViewControls
     state.palette = mode;
     shell.querySelectorAll<HTMLElement>('.aro-dot').forEach(d=>{
       const i=Number(d.dataset.region);
-      d.style.color=mode==='folders'?graph.groups[i]?.color || '#69def7':ice[i%ice.length];
+      d.setCssStyles({color:mode==='folders'?graph.groups[i]?.color || '#69def7':ice[i%ice.length]});
     });
     display();
   }
@@ -498,9 +494,11 @@ export function createUI(root: HTMLElement, graph: Graph, controls: ViewControls
       row(tooltip,'file',n.id);
       row(tooltip,'metadata',labels[n.region]+' · '+n.degree+' connected');
     }
-    tooltip.style.left = Math.max(6,Math.min(x+16,stage.clientWidth-tooltip.offsetWidth-6))+'px';
-    tooltip.style.top = Math.max(6,Math.min(stage.clientHeight-tooltip.offsetHeight-6,
-      y>tooltip.offsetHeight+16 ? y-tooltip.offsetHeight-12 : y+14))+'px';
+    tooltip.setCssStyles({
+      left: Math.max(6,Math.min(x+16,stage.clientWidth-tooltip.offsetWidth-6))+'px',
+      top: Math.max(6,Math.min(stage.clientHeight-tooltip.offsetHeight-6,
+        y>tooltip.offsetHeight+16 ? y-tooltip.offsetHeight-12 : y+14))+'px'
+    });
   }
   resetSearch();
   update(graph);

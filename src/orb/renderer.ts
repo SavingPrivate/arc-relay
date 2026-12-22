@@ -13,12 +13,10 @@ function normalize(options:OrbOptions){
 }
 export function mountRenderer(stage:HTMLElement,g:Graph,ui:SurfaceUI,open:(id:string,tab?:boolean)=>void,options:OrbOptions=ORB_DEFAULTS){
  const doc=stage.ownerDocument,win=doc.defaultView!
- const canvas=doc.createElement('canvas')
- canvas.className='aro-surface'
+ const canvas=stage.createEl('canvas',{cls:'aro-surface',prepend:true})
  canvas.setAttribute('role','img')
  canvas.setAttribute('aria-description','Interactive note graph. Drag to rotate, scroll to zoom, or use the note search.')
  canvas.textContent='Interactive graph of Markdown notes'
- stage.prepend(canvas)
  const c=canvas.getContext('2d',{alpha:false})!
  const plasma=makePlasma(doc), reduced=win.matchMedia('(prefers-reduced-motion: reduce)')
  let prefs=normalize(options),dead=false,visible=true,dirty=true
@@ -30,7 +28,7 @@ export function mountRenderer(stage:HTMLElement,g:Graph,ui:SurfaceUI,open:(id:st
  function sprite(color:string){
    const cached=sprites.get(color)
    if(cached)return cached
-   const pic=doc.createElement('canvas');pic.width=pic.height=80
+   const pic=doc.createDocumentFragment().createEl('canvas');pic.width=pic.height=80
    const pen=pic.getContext('2d')!,glow=pen.createRadialGradient(40,40,0,40,40,40)
    glow.addColorStop(0,'#edffff');glow.addColorStop(.057,'#ffffff')
    // Keep the node itself visible even with the surrounding light switched off.
@@ -230,7 +228,10 @@ export function mountRenderer(stage:HTMLElement,g:Graph,ui:SurfaceUI,open:(id:st
    }
    return best
  }
- function clearHover(){if(hover||groupHover>=0){hover='';groupHover=-1;ui.hover(null,0,0);canvas.style.cursor='';invalidate()}}
+ function clearHover(){
+   canvas.classList.remove('aro-over-target')
+   if(hover||groupHover>=0){hover='';groupHover=-1;ui.hover(null,0,0);invalidate()}
+ }
  const pointers=new Map<number,{x:number;y:number}>()
  let dragged=false,x0=0,y0=0,press='',prev='',then=0,prevX=0,prevY=0
  const point=(ev:PointerEvent)=>{const rect=canvas.getBoundingClientRect();return {x:ev.clientX-rect.left,y:ev.clientY-rect.top}}
@@ -257,7 +258,11 @@ export function mountRenderer(stage:HTMLElement,g:Graph,ui:SurfaceUI,open:(id:st
    }
    if(e.pointerType==='touch'||ball.moving)return
    const tag=chipAt(p.x,p.y),next=tag<0?pick(p.x,p.y):''
-   if(next!==hover||groupHover!==tag){groupHover=tag;hover=next;canvas.style.cursor=hover||tag>=0?'pointer':'';invalidate()}
+   if(next!==hover||groupHover!==tag){
+     groupHover=tag;hover=next
+     canvas.classList.toggle('aro-over-target',Boolean(hover)||tag>=0)
+     invalidate()
+   }
    ui.hover(hover||null,p.x,p.y)
  }
  canvas.onpointerup=e=>{
