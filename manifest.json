@@ -1,0 +1,9 @@
+{
+  "id": "arc-relay",
+  "name": "Arc Relay",
+  "version": "1.0.0",
+  "minAppVersion": "1.6.7",
+  "description": "Find files, revisit recent work and pin favorites in a keyboard-first console. Open a selection here, in a tab or in a split.",
+  "author": "Marc Rainone",
+  "isDesktopOnly": false
+}
