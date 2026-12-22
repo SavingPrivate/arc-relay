@@ -1,9 +1,9 @@
 {
   "id": "arc-relay",
   "name": "Arc Relay",
-  "version": "1.1.0",
-  "minAppVersion": "1.6.7",
-  "description": "Find files, revisit recent work and pin favorites in a keyboard-first console. Switch on the built-in Signal palette for a blue workspace in light or dark mode.",
+  "version": "1.2.0",
+  "minAppVersion": "1.10.6",
+  "description": "Turn your vault into a JARVIS-inspired workspace. Rotate a 3D globe of linked notes, trace paths between ideas and find files fast with a keyboard console. Includes the blue Signal theme.",
   "author": "Marc Rainone",
   "isDesktopOnly": false
 }

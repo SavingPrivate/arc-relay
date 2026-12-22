@@ -1,4 +1,19 @@
+import { ORB_DEFAULTS, type OrbOptions } from './orb/contract';
+
+export function orbOptions(raw?: Partial<OrbOptions> | null): OrbOptions {
+  const value = (x: unknown, lo: number, hi: number, fallback: number) =>
+    typeof x === 'number' && Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : fallback;
+  return {
+    palette: raw?.palette === 'folders' ? 'folders' : ORB_DEFAULTS.palette,
+    autoRotate: raw?.autoRotate !== false,
+    labels: raw?.labels !== false,
+    glow: value(raw?.glow, 0, 1.5, ORB_DEFAULTS.glow),
+    speed: value(raw?.speed, 0.25, 2, ORB_DEFAULTS.speed),
+  };
+}
+
 export interface Preferences {
+  orb: OrbOptions;
   pins: string[];
   showContext: boolean;
   signal: boolean;
@@ -8,6 +23,7 @@ export interface Preferences {
 export function preferences(raw: unknown): Preferences {
   const data = (raw && typeof raw === 'object' ? raw : {}) as Partial<Preferences>;
   return {
+    orb: orbOptions(data.orb),
     pins: Array.isArray(data.pins)
       ? [...new Set(data.pins.filter(path => typeof path === 'string' && path.length > 0))]
       : [],

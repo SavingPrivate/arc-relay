@@ -1,7 +1,9 @@
 import {
   App, Modal, Notice, Platform, Plugin, PluginSettingTab, Setting, TFile, setIcon,
 } from 'obsidian';
-import { Entry, Filter, entry, findFiles, movePins, preferences } from './model';
+import { Entry, Filter, entry, findFiles, movePins, preferences, orbOptions } from './model';
+import { OrbController } from './orb/main';
+import { ORB_DEFAULTS, type OrbOptions } from './orb/contract';
 
 type Destination = false | 'tab' | 'split';
 
@@ -19,6 +21,20 @@ function button(parent: HTMLElement, label: string, cls: string,
 export default class ArcRelay extends Plugin {
   prefs = preferences(null);
   panel?: RelayConsole;
+  readonly orb = new OrbController(this);
+  private settingsModal?: QuickSettings;
+
+  setOrb(change: Partial<OrbOptions>) {
+    this.prefs.orb = orbOptions({ ...this.prefs.orb, ...change });
+    this.orb.applyOptions(this.prefs.orb);
+    this.persist();
+  }
+
+  openPreferences() {
+    if (this.settingsModal) return;
+    this.settingsModal = new QuickSettings(this, () => { this.settingsModal = undefined; });
+    this.settingsModal.open();
+  }
   private saving = Promise.resolve();
   private readonly windows = new Set<Document>();
 
@@ -70,6 +86,8 @@ export default class ArcRelay extends Plugin {
       },
     });
     this.addSettingTab(new RelaySettings(this.app, this));
+    this.addCommand({ id: 'settings', name: 'Open settings', callback: () => this.openPreferences() });
+    this.orb.install();
     const vault = this.app.vault;
     this.registerEvent(vault.on('rename', (file, old) => this.move(old, file.path)));
     this.registerEvent(vault.on('delete', file => this.move(file.path)));
@@ -77,6 +95,7 @@ export default class ArcRelay extends Plugin {
   }
 
   onunload() {
+    this.settingsModal?.close();
     this.panel?.close();
     for (const doc of this.windows) doc.body?.classList.remove('arc-relay-signal');
     this.windows.clear();
@@ -144,10 +163,16 @@ class RelayConsole extends Modal {
     setIcon(titleEl.createSpan({ cls: 'ar-mark' }), 'orbit');
     titleEl.createSpan({ text: 'Arc Relay' });
     titleEl.createSpan({ cls: 'ar-vault', text: this.app.vault.getName() });
+    const orb = button(titleEl, 'Open Orb', 'ar-orb-launch', () => {
+      this.close();
+      void this.relay.orb.show();
+    }, 'radar');
+    orb.createSpan({ text: 'Orb' });
     this.signal = button(titleEl, 'Signal workspace colors', 'ar-signal-toggle', () => {
       this.relay.setSignal(!this.relay.prefs.signal);
     }, 'palette');
     this.signal.createSpan({ text: 'Signal' });
+    button(titleEl, 'Arc Relay settings', 'ar-gear', () => this.relay.openPreferences(), 'settings');
     this.syncSignal();
 
     const search = body.createDiv({ cls: 'ar-search' });
@@ -348,26 +373,79 @@ class RelayConsole extends Modal {
   }
 }
 
+type Row = { name: string; desc: string; aliases?: string[]; render: (s: Setting) => void };
+function groups(relay: ArcRelay, redraw: () => void) {
+  const section = (heading: string, items: Row[]) => ({ type: 'group' as const, heading, items });
+  const toggle = (name: string, desc: string, read: () => boolean, save: (v: boolean) => void): Row =>
+    ({ name, desc, render: s => { s.addToggle(t => t.setValue(read()).onChange(save)); } });
+  const slider = (key: 'glow' | 'speed', name: string, desc: string, min: number, max: number): Row => ({
+    name, desc, render: s => {
+      const label = s.controlEl.createSpan({cls:'ar-setting-value'});
+      const format = (value: number) => key === 'speed' ? value.toFixed(2) + '×' : Math.round(value * 100) + '%';
+      label.textContent = format(relay.prefs.orb[key]);
+      s.addSlider(t => t.setLimits(min, max, key === 'speed' ? 0.25 : 0.05)
+        .setValue(relay.prefs.orb[key]).setDynamicTooltip().onChange(v => {
+          label.textContent = format(v);
+          relay.setOrb({ [key]: v });
+        }));
+    }
+  });
+  return [
+    section('Workspace', [
+      toggle('Signal theme', 'Apply the blue palette in light or dark mode. Switch off to return to your chosen theme.',
+        () => relay.prefs.signal, v => relay.setSignal(v)),
+    ]),
+    section('Orb', [
+      {name:'Node colors', desc:'Choose Ion blue or distinguish folders by color.', aliases:['Palette','Folders'],
+        render: s => { s.addDropdown(d => d.addOptions({ember:'Ion blue', folders:'Folder colors'})
+          .setValue(relay.prefs.orb.palette).onChange(v => relay.setOrb({palette:v === 'folders' ? 'folders' : 'ember'}))); }},
+      toggle('Folder labels', 'Show group names on the globe.', () => relay.prefs.orb.labels, labels => relay.setOrb({labels})),
+      toggle('Auto-rotate', 'Turn the globe while idle. Reduced motion on your device takes priority.',
+        () => relay.prefs.orb.autoRotate, autoRotate => relay.setOrb({autoRotate})),
+      slider('speed', 'Rotation speed', 'Adjust idle rotation without changing drag sensitivity.', 0.25, 2),
+      slider('glow', 'Glow intensity', 'Dim the light around the network or bring it into focus.', 0, 1.5),
+      {name:'Restore Orb defaults', desc:'Keep your console pins and workspace theme.', render:s => {
+        s.addButton(b => b.setButtonText('Reset Orb').onClick(() => { relay.setOrb(ORB_DEFAULTS); redraw(); }));
+      }},
+    ]),
+    section('Console', [
+      toggle('Active file context', 'Show the current file, its pin, heading count and link count.',
+        () => relay.prefs.showContext, v => { relay.prefs.showContext = v; relay.persist(); relay.panel?.refresh(); }),
+      {name:'Maximum results', desc:'Search still covers the entire vault.', render: s => {
+        s.addDropdown(d => d.addOptions({ 8: '8', 16: '16', 32: '32' }).setValue(String(relay.prefs.limit))
+          .onChange(v => { relay.prefs.limit = Number(v); relay.persist(); relay.panel?.refresh(); }));
+      }},
+    ]),
+  ];
+}
+
+function renderPreferences(root: HTMLElement, relay: ArcRelay) {
+  root.empty();
+  const box = root.createDiv({cls:'ar-preferences'});
+  for (const group of groups(relay, () => renderPreferences(root, relay))) {
+    new Setting(box).setName(group.heading).setHeading();
+    for (const row of group.items) row.render(new Setting(box).setName(row.name).setDesc(row.desc));
+  }
+}
+
+class QuickSettings extends Modal {
+  constructor(private relay: ArcRelay, private done: () => void) { super(relay.app); }
+  onOpen() {
+    this.modalEl.addClass('ar-quick-settings');
+    this.titleEl.setText('Arc Relay settings');
+    renderPreferences(this.contentEl, this.relay);
+  }
+  onClose() { this.contentEl.empty(); this.done(); }
+}
+
 class RelaySettings extends PluginSettingTab {
   constructor(app: App, private relay: ArcRelay) { super(app, relay); }
-  display() {
-    const { containerEl, relay } = this;
-    containerEl.empty();
-    new Setting(containerEl).setName('Signal workspace colors')
-      .setDesc('Use the built-in blue palette in light or dark mode. Turn it off to restore your selected theme.')
-      .addToggle(t => t.setValue(relay.prefs.signal).onChange(value => relay.setSignal(value)));
-    new Setting(containerEl).setName('Active file context')
-      .setDesc('Show the active file, its pin and cached Markdown heading and link counts.')
-      .addToggle(t => t.setValue(relay.prefs.showContext).onChange(value => {
-        relay.prefs.showContext = value;
-        relay.persist();
-      }));
-    new Setting(containerEl).setName('Maximum results')
-      .setDesc('Type a file name or path to narrow a longer list.')
-      .addDropdown(d => d.addOptions({ 8: '8', 16: '16', 32: '32' })
-        .setValue(String(relay.prefs.limit)).onChange(value => {
-          relay.prefs.limit = Number(value);
-          relay.persist();
-        }));
+  getSettingDefinitions() {
+    return groups(this.relay, () => {
+      const tab = this as unknown as { update?: () => void };
+      if (tab.update) tab.update();
+      else renderPreferences(this.containerEl, this.relay);
+    });
   }
+  display() { renderPreferences(this.containerEl, this.relay); }
 }

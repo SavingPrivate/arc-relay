@@ -1,12 +1,12 @@
 {
   "name": "arc-relay",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "author": "Marc Rainone",
   "scripts": {
     "build": "tsc --noEmit && esbuild src/main.ts --bundle --external:obsidian --format=cjs --target=es2018 --minify --outfile=main.js",
     "dev": "esbuild src/main.ts --bundle --external:obsidian --format=cjs --target=es2018 --outfile=main.js --watch",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts test/*.test.cjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

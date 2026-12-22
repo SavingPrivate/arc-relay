@@ -1,56 +1,64 @@
 # Arc Relay
 
-Open a compact file console over your current workspace. Pick up recent work, pin destinations, or jump straight to a file referenced by the active note. Arc Relay 1.1.0 includes Signal, an optional blue workspace palette. It’s off by default and needs no separate theme or download.
+Arc Relay is a JARVIS-inspired workspace for Obsidian. Spin a globe of your linked notes, trace a path between ideas, or jump straight to a file from the keyboard. One plugin includes the **Orb** graph, the **Signal** theme and the **file console**.
 
-![The Linked filter showing files referenced by a sample flight brief](./preview.png)
+![The Orb in Ion blue, with 656 notes clustered into labeled research folders](./images/orb.webp)
 
-## Install
+## Explore your vault in 3D
 
-1. For Obsidian 1.6.7 or later, download `arc-relay.zip` from the [latest release](https://github.com/Karmani-MR/arc-relay/releases/latest). Extract the `arc-relay` folder into `<vault>/.obsidian/plugins/` (substitute your configuration folder if different). Alternatively, download `main.js`, `manifest.json` and `styles.css` individually. Either way, the three files belong directly inside `<vault>/.obsidian/plugins/arc-relay/`.
-2. Restart Obsidian or reload community plugins. In **Settings → Community plugins**, review the local plugin and enable **Arc Relay**.
-3. Click the orbit icon or run **Arc Relay: Open console**. For a shortcut, assign your own under **Settings → Hotkeys**. No default shortcut is reserved.
+Click the radar icon or run **Arc Relay: Open Orb**. Drag to turn the globe, flick to let it coast, and scroll or pinch to zoom. Each point is a note. The curves show links, and folder labels show where notes cluster. The glowing clouds are decorative.
 
-## Signal workspace colors
+- Switch from **Ion** to **Folders** to distinguish groups by color. Click a folder to focus on it, or choose **Isolated notes** to find notes without any resolved Markdown neighbors.
+- Press **/** to search titles, paths, aliases and tags. Select a note to inspect its links and backlinks. Double-click a point to open the note in a new tab.
+- Choose **Trace path**, then select another note to find the shortest route between them. The route follows real links in either direction, not inferred similarity.
 
-Click **Signal** in the console, use **Settings → Arc Relay → Signal workspace colors**, or run **Arc Relay: Toggle Signal workspace colors**. Turning Signal off or disabling the plugin restores your theme’s colors and keeps your pins.
+![The route from Twilight reef survey through Fish calls to Grouper spawning, with each step in the inspector](./images/path.webp)
 
-If you use the standalone Arc Relay Signal theme, first switch back to your previous theme or Obsidian’s default under **Settings → Appearance**. The toggle controls only the built-in palette.
+## Get back to a file
 
-## Find a file
+Run **Arc Relay: Open console**. Search by name or path, pin a destination, or switch to **Linked** to see the active note’s outgoing links. For example, type `reef map` to find a map in a research folder without remembering the full file name.
 
-Type a name, an extension, or several words from anywhere in a path. For example, `plans september` matches `Plans/2026/September.md`. Search ignores case and treats punctuation literally. Results include attachments; a second line shows the parent folder, with `/` for the vault root.
+![The console filtered to files linked from a marine field note, with Orb, Signal and settings within reach](./images/console.webp)
 
-| Filter | What it shows |
+| From the search box | Action |
 | --- | --- |
-| All | Pins first, then recent files and the most recently modified files, without duplicates. Typing prioritizes exact titles and title prefixes. |
-| Pinned | Your Arc Relay pins, newest pin first. These are separate from Bookmarks and pinned tabs. |
-| Recent | Files in Obsidian’s recent history, in the order provided by the workspace. |
-| Edited | All files ordered by last modification time, even while searching. |
-| Linked | Unique, resolved outgoing destinations of the active file, including linked attachments. Unresolved references and backlinks are not included. |
+| Up / Down | Move between results |
+| Enter | Open the selection |
+| Command or Ctrl + Enter | Open in a new tab |
+| Shift + Enter | Open in a split |
+| Option or Alt + P | Toggle a pin |
+| Escape | Close the console |
 
-The active strip shows the current file and, for indexed Markdown, its cached heading and ordinary link counts. These counts are not a count of distinct resolved destinations; a note can mention a target repeatedly or contain unresolved links. Reopen the console to refresh metadata after indexing or edits.
+## Make it yours
 
-## Controls
+Select **Signal** in the console for ink-blue panels and cyan highlights in dark mode, or a light drafting-paper palette in light mode. Signal starts off. Turn it off at any time to return to your own theme.
 
-| Action | From the search field |
-| --- | --- |
-| Select a result | Up or Down |
-| Open in the current workspace leaf | Enter or click the file name |
-| Open in a new tab | Command/Ctrl + Enter or Command/Ctrl + click |
-| Open in a split | Shift + Enter or Shift + click |
-| Toggle a pin | Option/Alt + P or the pin button |
-| Close | Escape or the modal close control |
+![Signal in dark mode with tab highlights, a fieldwork callout, table and task list](./images/signal.webp)
 
-On touchscreens, tap the file name to open it or tap the circle beside a result to select it for **New tab** or **Split**. Use **Arc Relay: Toggle pin for active file** to save a destination without opening the console. In **Settings → Arc Relay**, hide the active strip or change the maximum number of visible results to 8, 16 or 32. Search still considers the full collection.
+Use the gear in the console or Orb, or open **Settings → Arc Relay**. Choose folder colors, hide labels, adjust the glow or rotation speed, or turn off auto-rotation. The globe respects your device’s reduced-motion preference. **Reset Orb** leaves your pins and theme choice intact. The console can display 8, 16 or 32 results and an optional active-file summary.
+
+![Orb folder colors reveal separate groups of linked notes](./images/folders.webp)
+
+## Install or update
+
+In Obsidian 1.10.6 or newer, open **Settings → Community plugins → Browse**, find [Arc Relay](https://community.obsidian.md/plugins/arc-relay) and select **Install**, then **Enable**. If you already have Arc Relay, check for plugin updates. No separate theme or graph plugin is required.
+
+For a manual installation, extract `arc-relay.zip` from the [latest GitHub release](https://github.com/SavingPrivate/arc-relay/releases/latest) into your vault’s `.obsidian/plugins/` folder. The `arc-relay` folder should directly contain `main.js`, `manifest.json` and `styles.css`. Keep your existing `data.json` when upgrading. Restart Obsidian and enable the plugin.
+
+**Moving from the standalone builds?** Disable the separate Arc Relay Orb plugin to avoid duplicate controls. If Arc Relay Signal was installed as an independent theme, choose your previous theme or **Default** in **Settings → Appearance** first. The integrated Signal switch does not manage separately installed themes.
+
+## How it works
+
+Orb uses cached Markdown links. Repeated links count once per direction. Unresolved links, attachments and self-links are not neighbors. For large vaults the overview prioritizes up to 1,800 markers and 3,000 links; pathfinding, search and the inspector use the full graph. Folder colors follow supported literal folder rules from the native graph when available, with fallback colors for unmatched folders. Run **Refresh graph colors and links** after changing the native color rules.
+
+The console includes attachments and matches across file paths. **Pinned** is independent of Bookmarks. **Recent** uses workspace history, **Edited** sorts by modification time and **Linked** lists distinct resolved outgoing destinations. Excluded files can still appear.
 
 ## Privacy and removal
 
-Arc Relay runs locally without network calls, external assets, analytics or direct reads of note bodies. It uses vault file names, paths, modification times, workspace history and Obsidian’s existing metadata cache. It searches files exposed by the vault API and does not apply the separate Excluded files preference. Do not rely on search exclusions to hide sensitive names.
+Arc Relay runs locally. It uses file paths, modification dates, workspace history, cached metadata and optional color rules in the vault’s graph settings. It does not read note bodies directly, edit notes, rewrite the native graph, make network requests or collect analytics. Preferences and pinned file paths are saved in the plugin’s `data.json` and may sync if your configuration syncs.
 
-Only preferences and pinned paths are saved through the plugin data API (`data.json`). Paths may sync with plugin settings if your configuration syncs. Renames and deletions reported while the plugin is active update pins, including folder moves. Missing paths are skipped, not silently purged at startup. The console does not edit notes, replace workspace leaves at startup or change themes.
+Disabling the plugin removes the integrated colors, views and shortcuts. It does not install a separate theme or modify your selected theme. All screenshots use a fictional demonstration vault.
 
-Disable the plugin to close the console and remove its commands and ribbon action. Delete the plugin folder only if you also want to remove its local preferences and pins.
+## Build
 
-## Build from source
-
-With Node.js 20 and npm installed, run `npm ci`, `npm test`, then `npm run build` in this folder. The build type-checks TypeScript and bundles `main.js` with esbuild, leaving the host-provided Obsidian API external. For local watch builds use `npm run dev`. Distribute only the three runtime files listed above; retain the MIT license with redistributed copies.
+With Node.js 20 and npm installed, run `npm ci`, `npm test` and `npm run build`. The build type-checks TypeScript and bundles the plugin with esbuild. Only the Obsidian API is external. Released under the [MIT license](./LICENSE).
