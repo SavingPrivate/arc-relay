@@ -1,14 +1,20 @@
 # Arc Relay
 
-Open a compact file console over your current workspace. Pick up recent work, pin a handful of destinations, or jump straight to a file referenced by the active note. Arc Relay works with any theme; [Arc Relay Signal](https://github.com/Karmani-MR/arc-relay-signal) is optional.
+Open a compact file console over your current workspace. Pick up recent work, pin destinations, or jump straight to a file referenced by the active note. Arc Relay 1.1.0 includes Signal, an optional blue workspace palette. It’s off by default and needs no separate theme or download.
 
 ![The Linked filter showing files referenced by a sample flight brief](./preview.png)
 
 ## Install
 
-1. Use Obsidian 1.6.7 or later. For a manual installation, download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/Karmani-MR/arc-relay/releases/latest) and put them directly inside `<vault>/.obsidian/plugins/arc-relay/` (substitute your configuration folder if different).
+1. For Obsidian 1.6.7 or later, download `arc-relay.zip` from the [latest release](https://github.com/Karmani-MR/arc-relay/releases/latest). Extract the `arc-relay` folder into `<vault>/.obsidian/plugins/` (substitute your configuration folder if different). Alternatively, download `main.js`, `manifest.json` and `styles.css` individually. Either way, the three files belong directly inside `<vault>/.obsidian/plugins/arc-relay/`.
 2. Restart Obsidian or reload community plugins. In **Settings → Community plugins**, review the local plugin and enable **Arc Relay**.
 3. Click the orbit icon or run **Arc Relay: Open console**. For a shortcut, assign your own under **Settings → Hotkeys**. No default shortcut is reserved.
+
+## Signal workspace colors
+
+Click **Signal** in the console, use **Settings → Arc Relay → Signal workspace colors**, or run **Arc Relay: Toggle Signal workspace colors**. Turning Signal off or disabling the plugin restores your theme’s colors and keeps your pins.
+
+If you use the standalone Arc Relay Signal theme, first switch back to your previous theme or Obsidian’s default under **Settings → Appearance**. The toggle controls only the built-in palette.
 
 ## Find a file
 

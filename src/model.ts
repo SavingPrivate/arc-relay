@@ -1,6 +1,7 @@
 export interface Preferences {
   pins: string[];
   showContext: boolean;
+  signal: boolean;
   limit: number;
 }
 
@@ -11,6 +12,7 @@ export function preferences(raw: unknown): Preferences {
       ? [...new Set(data.pins.filter(path => typeof path === 'string' && path.length > 0))]
       : [],
     showContext: data.showContext !== false,
+    signal: data.signal === true,
     limit: [8, 16, 32].includes(Number(data.limit)) ? Number(data.limit) : 16,
   };
 }

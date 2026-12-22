@@ -20,9 +20,31 @@ export default class ArcRelay extends Plugin {
   prefs = preferences(null);
   panel?: RelayConsole;
   private saving = Promise.resolve();
+  private readonly windows = new Set<Document>();
+
+  private attach(doc: Document) {
+    this.windows.add(doc);
+    doc.body.classList.toggle('arc-relay-signal', this.prefs.signal);
+  }
+
+  setSignal(enabled: boolean) {
+    this.prefs.signal = enabled;
+    for (const doc of this.windows) doc.body.classList.toggle('arc-relay-signal', enabled);
+    this.panel?.syncSignal();
+    this.app.workspace.trigger('css-change');
+    this.persist();
+  }
 
   async onload() {
     this.prefs = preferences(await this.loadData());
+    const workspace = this.app.workspace;
+    this.attach(workspace.containerEl.ownerDocument);
+    workspace.iterateAllLeaves(leaf => { this.attach(leaf.getContainer().doc); });
+    this.registerEvent(workspace.on('window-open', container => this.attach(container.doc)));
+    this.registerEvent(workspace.on('window-close', container => {
+      if (this.panel?.contentEl.ownerDocument === container.doc) this.panel?.close();
+      this.windows.delete(container.doc);
+    }));
     const launch = () => {
       if (!this.panel) {
         this.panel = new RelayConsole(this);
@@ -31,6 +53,10 @@ export default class ArcRelay extends Plugin {
     };
     this.addRibbonIcon('orbit', 'Open Arc Relay', launch);
     this.addCommand({ id: 'open-console', name: 'Open console', callback: launch });
+    this.addCommand({
+      id: 'toggle-signal', name: 'Toggle Signal workspace colors',
+      callback: () => this.setSignal(!this.prefs.signal),
+    });
     this.addCommand({
       id: 'toggle-pin', name: 'Toggle pin for active file',
       checkCallback: checking => {
@@ -52,6 +78,9 @@ export default class ArcRelay extends Plugin {
 
   onunload() {
     this.panel?.close();
+    for (const doc of this.windows) doc.body?.classList.remove('arc-relay-signal');
+    this.windows.clear();
+    if (this.prefs.signal) this.app.workspace.trigger('css-change');
   }
 
   private move(from: string, to?: string) {
@@ -80,6 +109,13 @@ export default class ArcRelay extends Plugin {
 
 class RelayConsole extends Modal {
   private query!: HTMLInputElement;
+  private signal!: HTMLButtonElement;
+
+  syncSignal() {
+    const enabled = this.relay.prefs.signal;
+    this.signal.setAttribute('aria-pressed', String(enabled));
+    this.signal.title = enabled ? 'Turn off Signal workspace colors' : 'Apply Signal colors to this workspace';
+  }
   private context!: HTMLElement;
   private list!: HTMLElement;
   private status!: HTMLElement;
@@ -108,6 +144,11 @@ class RelayConsole extends Modal {
     setIcon(titleEl.createSpan({ cls: 'ar-mark' }), 'orbit');
     titleEl.createSpan({ text: 'Arc Relay' });
     titleEl.createSpan({ cls: 'ar-vault', text: this.app.vault.getName() });
+    this.signal = button(titleEl, 'Signal workspace colors', 'ar-signal-toggle', () => {
+      this.relay.setSignal(!this.relay.prefs.signal);
+    }, 'palette');
+    this.signal.createSpan({ text: 'Signal' });
+    this.syncSignal();
 
     const search = body.createDiv({ cls: 'ar-search' });
     setIcon(search.createSpan(), 'search');
@@ -312,6 +353,9 @@ class RelaySettings extends PluginSettingTab {
   display() {
     const { containerEl, relay } = this;
     containerEl.empty();
+    new Setting(containerEl).setName('Signal workspace colors')
+      .setDesc('Use the built-in blue palette in light or dark mode. Turn it off to restore your selected theme.')
+      .addToggle(t => t.setValue(relay.prefs.signal).onChange(value => relay.setSignal(value)));
     new Setting(containerEl).setName('Active file context')
       .setDesc('Show the active file, its pin and cached Markdown heading and link counts.')
       .addToggle(t => t.setValue(relay.prefs.showContext).onChange(value => {

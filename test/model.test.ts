@@ -49,9 +49,17 @@ test('Moving or deleting a folder preserves sibling prefixes and deduplicates ne
 });
 
 test('Invalid or obsolete saved data resolves safely to defaults', () => {
-  assert.deepEqual(preferences(null), { pins: [], limit: 16, showContext: true });
+  assert.deepEqual(preferences(null), { pins: [], limit: 16, showContext: true, signal: false });
   assert.deepEqual(preferences({ pins: [null, 1, 'a', '', 'a'], limit: -1, showContext: false }),
-    { pins: ['a'], limit: 16, showContext: false });
+    { pins: ['a'], limit: 16, showContext: false, signal: false });
+});
+
+test('Signal is opt-in, preserves 1.0 settings and survives reload', () => {
+  const old = { pins, limit: 32, showContext: false };
+  assert.deepEqual(preferences(old), { ...old, signal: false });
+  assert.equal(preferences({ signal: 'false' }).signal, false);
+  const enabled = { ...old, signal: true };
+  assert.deepEqual(preferences(JSON.parse(JSON.stringify(enabled))), enabled);
 });
 
 test('Large vault: results stay bounded and a late title outranks earlier partial matches', () => {

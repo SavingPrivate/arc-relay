@@ -1,4 +1,4 @@
-/* Local tokens only: no dependency on the companion theme. */
+/* The console uses the current workspace colors until Signal is enabled. */
 .modal.arc-relay-modal {
   --relay-accent: var(--ar-cyan, var(--text-accent, #38aabc));
   --relay-pin: var(--ar-amber, var(--text-warning, #ba860b));
@@ -83,7 +83,39 @@
   margin-inline-start: auto;
   border-inline-start: 1px solid var(--relay-line);
   padding-inline-start: 12px;
-  max-width: 55%;
+  min-width: 0;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arc-relay-modal button.ar-signal-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 32px;
+  border: 1px solid var(--relay-line);
+  border-radius: 16px;
+  background: var(--relay-panel);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  font-weight: 550;
+  flex: none;
+  box-shadow: none;
+}
+.arc-relay-modal .ar-signal-toggle svg { width: 15px; height: 15px; }
+.arc-relay-modal button.ar-signal-toggle:is(:hover, [aria-pressed="true"]) {
+  color: var(--relay-accent);
+  border-color: currentColor;
+  background: var(--ar-active, var(--background-modifier-hover));
+}
+@media (max-width: 490px) {
+  .arc-relay-modal .ar-vault { display: none; }
+  .arc-relay-modal button.ar-signal-toggle { margin-inline-start: auto; height: 36px; }
+  .arc-relay-modal .ar-title { gap: 7px; padding-inline-start: 12px; }
+}
+@media (max-width: 345px) {
+  .arc-relay-modal .ar-signal-toggle span { display: none; }
 }
 .arc-relay-modal .modal-content {
   padding: 0;
@@ -278,4 +310,449 @@
   .arc-relay-modal .ar-row.is-selected,
   .arc-relay-modal button:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
   .arc-relay-modal button[aria-pressed="true"] { border: 2px solid ButtonText; }
+}
+
+/*
+ * Arc Relay Signal 1.0.0 · Marc Rainone · MIT
+ * Ink / drafting paper. Native sizes, typefaces and pane geometry.
+ * Shared tokens are colors, not RGB component lists.
+ */
+
+body.arc-relay-signal.theme-dark {
+  --ar-signal-rgb: 105, 222, 247;
+  --ar-cyan: #69def7;
+  --ar-amber: #ffc171;
+  --ar-line: #263e50;
+  --ar-panel: #101f2e;
+  --ar-ink: #e2edf5;
+  --ar-paper: #0b1622;
+  --ar-frame: #07111c;
+  --ar-sidebar: #0d1a28;
+  --ar-muted: #b0c4d2;
+  --ar-quiet: #96adbf;
+  --ar-control: #67889f;
+  --ar-blue: #9ac6ff;
+  --ar-green: #84e0bd;
+  --ar-violet: #cdbdff;
+  --ar-strong: #f5fbff;
+  --ar-graph-wire: #557289;
+  --ar-graph-node: #9fc4dc;
+  --ar-hover: rgb(136 194 231 / 8%);
+  --ar-active: rgb(105 222 247 / 12%);
+  --ar-wash: rgb(105 222 247 / 4%);
+  --ar-stripe: rgb(155 198 229 / 4%);
+  --ar-mark: rgb(255 193 113 / 21%);
+  --ar-select: rgb(67 182 225 / 28%);
+  --ar-button: #173044;
+  --ar-button-hover: #203e54;
+  --ar-focus: #80e9ff;
+  --ar-key: #08748c;
+  --ar-key-hover: #087f96;
+}
+
+body.arc-relay-signal.theme-light {
+  --ar-signal-rgb: 0, 99, 124;
+  --ar-cyan: #00637c;
+  --ar-amber: #914700;
+  --ar-line: #bed0db;
+  --ar-panel: #edf4f8;
+  --ar-ink: #152b3d;
+  --ar-paper: #f9fcfe;
+  --ar-frame: #e1ebf1;
+  --ar-sidebar: #eaf1f5;
+  --ar-muted: #3b5466;
+  --ar-quiet: #486175;
+  --ar-control: #5e7684;
+  --ar-blue: #23599b;
+  --ar-green: #006944;
+  --ar-violet: #6841a5;
+  --ar-strong: #071c2d;
+  --ar-graph-wire: #6e90a6;
+  --ar-graph-node: #2b5975;
+  --ar-hover: rgb(19 85 123 / 6%);
+  --ar-active: rgb(0 99 124 / 12%);
+  --ar-wash: rgb(0 99 124 / 4%);
+  --ar-stripe: rgb(24 77 107 / 4%);
+  --ar-mark: rgb(245 172 38 / 28%);
+  --ar-select: rgb(33 157 197 / 23%);
+  --ar-button: #e2edf3;
+  --ar-button-hover: #d4e5ee;
+  --ar-focus: #005b78;
+  --ar-key: #00637c;
+  --ar-key-hover: #004e65;
+}
+
+/* Map the palette once, leaving Obsidian's semantic and graph group colors intact. */
+body.arc-relay-signal {
+  --background-primary: var(--ar-paper);
+  --background-primary-alt: var(--ar-panel);
+  --background-secondary: var(--ar-sidebar);
+  --background-secondary-alt: var(--ar-frame);
+  --background-modifier-border: var(--ar-line);
+  --background-modifier-border-hover: var(--ar-control);
+  --background-modifier-border-focus: var(--ar-focus);
+  --background-modifier-hover: var(--ar-hover);
+  --background-modifier-active-hover: var(--ar-active);
+  --background-modifier-form-field: var(--ar-paper);
+  --text-normal: var(--ar-ink);
+  --text-muted: var(--ar-muted);
+  --text-faint: var(--ar-quiet);
+  --text-accent: var(--ar-cyan);
+  --text-accent-hover: var(--ar-blue);
+  --text-selection: var(--ar-select);
+  --text-highlight-bg: var(--ar-mark);
+  --caret-color: var(--ar-cyan);
+  --interactive-normal: var(--ar-button);
+  --interactive-hover: var(--ar-button-hover);
+  --interactive-accent: var(--ar-key);
+  --interactive-accent-hover: var(--ar-key-hover);
+  --text-on-accent: #fff;
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+  --input-radius: 5px;
+  --icon-color: var(--ar-muted);
+  --icon-color-hover: var(--ar-ink);
+  --icon-color-active: var(--ar-cyan);
+  --icon-color-focused: var(--ar-focus);
+  --icon-opacity: 1;
+
+  /* Frame, pane dividers and navigation */
+  --titlebar-background: var(--ar-frame);
+  --titlebar-background-focused: var(--ar-frame);
+  --titlebar-text-color: var(--ar-muted);
+  --titlebar-text-color-focused: var(--ar-ink);
+  --titlebar-border-color: var(--ar-line);
+  --ribbon-background: var(--ar-frame);
+  --ribbon-background-collapsed: var(--ar-frame);
+  --divider-color: var(--ar-line);
+  --divider-color-hover: var(--ar-cyan);
+  --tab-container-background: var(--ar-frame);
+  --tab-background-active: var(--ar-paper);
+  --tab-outline-color: var(--ar-line);
+  --tab-divider-color: var(--ar-line);
+  --tab-text-color: var(--ar-quiet);
+  --tab-text-color-active: var(--ar-ink);
+  --tab-text-color-focused: var(--ar-muted);
+  --tab-text-color-focused-active: var(--ar-ink);
+  --tab-text-color-focused-active-current: var(--ar-cyan);
+  --tab-radius-active: 5px;
+  --tab-curve: 3px;
+  --nav-item-color: var(--ar-muted);
+  --nav-item-color-active: var(--ar-strong);
+  --nav-item-color-hover: var(--ar-ink);
+  --nav-item-color-selected: var(--ar-strong);
+  --nav-item-background-active: var(--ar-active);
+  --nav-item-background-hover: var(--ar-hover);
+  --nav-item-background-selected: var(--ar-active);
+  --nav-item-weight-active: 600;
+  --nav-indentation-guide-color: var(--ar-line);
+  --nav-collapse-icon-color: var(--ar-cyan);
+  --nav-collapse-icon-color-collapsed: var(--ar-quiet);
+  --vault-profile-color: var(--ar-ink);
+  --vault-profile-color-hover: var(--ar-cyan);
+  --status-bar-background: var(--ar-panel);
+  --status-bar-text-color: var(--ar-muted);
+  --status-bar-border-color: var(--ar-line);
+  --status-bar-radius: 6px 0 0;
+  --modal-background: var(--ar-panel);
+  --modal-border-color: var(--ar-control);
+  --prompt-border-color: var(--ar-control);
+  --prompt-border-width: 1px;
+
+  /* Page hierarchy; respect the user's chosen body size and width. */
+  --inline-title-size: 2em;
+  --inline-title-color: var(--ar-strong);
+  --inline-title-weight: 680;
+  --inline-title-line-height: 1.24;
+  --h1-size: 1.72em;
+  --h2-size: 1.42em;
+  --h3-size: 1.2em;
+  --h4-size: 1.08em;
+  --h5-size: 1em;
+  --h6-size: 1em;
+  --h1-weight: 680;
+  --h2-weight: 640;
+  --h3-weight: 620;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 560;
+  --h1-color: var(--ar-strong);
+  --h2-color: var(--ar-cyan);
+  --h3-color: var(--ar-ink);
+  --h4-color: var(--ar-blue);
+  --h5-color: var(--ar-amber);
+  --h6-color: var(--ar-muted);
+  --heading-formatting: var(--ar-quiet);
+  --line-height-normal: 1.62;
+  --hr-color: var(--ar-line);
+  --hr-thickness: 1px;
+  --list-marker-color: var(--ar-quiet);
+  --list-marker-color-hover: var(--ar-cyan);
+  --indentation-guide-color: var(--ar-line);
+  --indentation-guide-color-active: var(--ar-control);
+  --link-color: var(--ar-cyan);
+  --link-color-hover: var(--ar-blue);
+  --link-external-color: var(--ar-blue);
+  --link-external-color-hover: var(--ar-cyan);
+  --link-unresolved-color: var(--ar-muted);
+  --link-unresolved-decoration-color: var(--ar-amber);
+  --link-unresolved-decoration-style: dashed;
+  --link-unresolved-opacity: 1;
+  --link-decoration-thickness: 1px;
+  --tag-background: var(--ar-active);
+  --tag-background-hover: var(--ar-hover);
+  --tag-color: var(--ar-cyan);
+  --tag-color-hover: var(--ar-ink);
+  --tag-radius: 4px;
+  --blockquote-border-color: var(--ar-control);
+  --blockquote-border-thickness: 2px;
+  --blockquote-color: var(--ar-muted);
+  --embed-border-start: 2px solid var(--ar-control);
+  --callout-radius: 6px;
+  --checkbox-radius: 4px;
+  --checkbox-border-color: var(--ar-control);
+  --checkbox-border-color-hover: var(--ar-cyan);
+  --checkbox-color: var(--ar-key);
+  --checkbox-color-hover: var(--ar-key-hover);
+  --checkbox-marker-color: #fff;
+  --checklist-done-color: var(--ar-quiet);
+  --code-background: var(--ar-panel);
+  --code-normal: var(--ar-ink);
+  --code-comment: var(--ar-quiet);
+  --code-function: var(--ar-cyan);
+  --code-string: var(--ar-green);
+  --code-keyword: var(--ar-violet);
+  --code-important: var(--ar-amber);
+  --code-value: var(--ar-amber);
+  --code-property: var(--ar-blue);
+  --code-operator: var(--ar-muted);
+  --code-punctuation: var(--ar-muted);
+
+  /* Metadata, tables and graph */
+  --metadata-background: var(--ar-stripe);
+  --metadata-border-width: 1px;
+  --metadata-border-color: var(--ar-line);
+  --metadata-border-radius: 6px;
+  --metadata-padding: 0.6em 0.75em;
+  --metadata-label-text-color: var(--ar-muted);
+  --metadata-label-text-color-hover: var(--ar-cyan);
+  --metadata-label-font-weight: 550;
+  --metadata-input-text-color: var(--ar-ink);
+  --metadata-input-background-active: var(--ar-paper);
+  --metadata-property-background-hover: var(--ar-hover);
+  --metadata-divider-color-focus: var(--ar-focus);
+  --table-border-color: var(--ar-line);
+  --table-border-width: 1px;
+  --table-header-color: var(--ar-strong);
+  --table-header-background: var(--ar-active);
+  --table-header-background-hover: var(--ar-active);
+  --table-header-border-color: var(--ar-control);
+  --table-header-weight: 620;
+  --table-text-color: var(--ar-ink);
+  --table-row-alt-background: var(--ar-stripe);
+  --table-row-background-hover: var(--ar-hover);
+  --table-row-alt-background-hover: var(--ar-hover);
+  --table-selection: var(--ar-select);
+  --table-selection-border-color: var(--ar-focus);
+  --graph-text: var(--ar-ink);
+  --graph-node: var(--ar-graph-node);
+  --graph-line: var(--ar-graph-wire);
+  --graph-node-focused: var(--ar-amber);
+  --graph-node-attachment: var(--ar-violet);
+  --graph-node-tag: var(--ar-cyan);
+  --graph-node-unresolved: var(--ar-control);
+}
+
+/* An opt-in Markdown callout; existing callouts keep their native colors. */
+body.arc-relay-signal .callout[data-callout="signal"] {
+  --callout-color: var(--ar-signal-rgb);
+  --callout-icon: lucide-radio-tower;
+  --callout-title-color: var(--ar-cyan);
+  --callout-border-width: 0;
+
+  border-inline-start: 2px solid var(--ar-cyan);
+  background-color: var(--ar-wash);
+  background-image:
+    linear-gradient(var(--ar-amber), var(--ar-amber)),
+    repeating-linear-gradient(90deg, var(--ar-control) 0 1px, transparent 1px 6px);
+  background-size: 7px 2px, 31px 3px;
+  background-position: right 14px bottom 6px, right 27px bottom 6px;
+  background-repeat: no-repeat;
+}
+
+/* Fixed desktop instrument marks. Never insert text into editable content. */
+@media screen and (width > 520px) {
+  body.arc-relay-signal:not(.is-mobile) .workspace-leaf-content[data-type="file-explorer"] .nav-header {
+    position: relative;
+    padding-block-end: 16px;
+  }
+
+  /* Pulse trace in its own strip, clear of the buttons even in narrow panes. */
+  body.arc-relay-signal:not(.is-mobile) .workspace-leaf-content[data-type="file-explorer"] .nav-header::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset-inline: 14px;
+    bottom: 3px;
+    height: 11px;
+    background:
+      linear-gradient(var(--ar-amber), var(--ar-amber)) center / 2px 11px,
+      linear-gradient(var(--ar-cyan), var(--ar-cyan)) calc(50% - 5px) center / 2px 7px,
+      linear-gradient(var(--ar-cyan), var(--ar-cyan)) calc(50% + 5px) center / 2px 7px,
+      linear-gradient(var(--ar-control), var(--ar-control)) calc(50% - 10px) center / 2px 3px,
+      linear-gradient(var(--ar-control), var(--ar-control)) calc(50% + 10px) center / 2px 3px,
+      repeating-linear-gradient(90deg, var(--ar-control) 0 1px, transparent 1px 5px) left center / min(20%, 21px) 5px,
+      repeating-linear-gradient(270deg, var(--ar-control) 0 1px, transparent 1px 5px) right center / min(20%, 21px) 5px,
+      linear-gradient(90deg, var(--ar-line) calc(50% - 16px), transparent calc(50% - 16px) calc(50% + 16px), var(--ar-line) calc(50% + 16px)) center / 100% 1px;
+    background-repeat: no-repeat;
+  }
+
+  body.arc-relay-signal:not(.is-mobile) .workspace-ribbon {
+    background-image:
+      linear-gradient(var(--ar-cyan), var(--ar-cyan)),
+      repeating-linear-gradient(var(--ar-control) 0 1px, transparent 1px 8px),
+      linear-gradient(var(--ar-line), var(--ar-line));
+    background-size: 2px 12px, 3px 41px, 1px 100%;
+    background-position: right 0 top 22px, right 0 top 42px, right center;
+    background-repeat: no-repeat;
+  }
+}
+
+@media screen {
+  body.arc-relay-signal .workspace-tab-header.is-active {
+    box-shadow: inset 0 2px var(--ar-cyan);
+  }
+
+  body.arc-relay-signal .view-header {
+    border-block-end-color: var(--ar-line);
+  }
+
+  body.arc-relay-signal .nav-folder-title {
+    --nav-item-color: var(--ar-ink);
+    --nav-item-weight: 550;
+  }
+
+  body.arc-relay-signal .nav-file-title.is-active,
+  body.arc-relay-signal .prompt .suggestion-item.is-selected,
+  body.arc-relay-signal .suggestion-container .suggestion-item.is-selected {
+    box-shadow: inset 2px 0 var(--ar-cyan);
+  }
+
+  body.arc-relay-signal .prompt .suggestion-item.is-selected,
+  body.arc-relay-signal .suggestion-container .suggestion-item.is-selected {
+    background-color: var(--ar-active);
+    color: var(--ar-strong);
+  }
+
+  body.arc-relay-signal .prompt .suggestion-hotkey,
+  body.arc-relay-signal .status-bar,
+  body.arc-relay-signal .markdown-rendered table,
+  body.arc-relay-signal .metadata-container {
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.arc-relay-signal .tooltip {
+    background-color: var(--ar-strong);
+    color: var(--ar-paper);
+    border-radius: 5px;
+  }
+
+  body.arc-relay-signal :where(.setting-item-control, .search-input-container, .prompt)
+    :where(input[type="text"], input[type="search"], textarea, select, .dropdown) {
+    --background-modifier-border: var(--ar-control);
+  }
+
+  body.arc-relay-signal .workspace-leaf-content[data-type="markdown"] .inline-title {
+    letter-spacing: -0.025em;
+    padding-block-end: 0.52em;
+    background-image:
+      linear-gradient(var(--ar-cyan), var(--ar-cyan)),
+      linear-gradient(var(--ar-amber), var(--ar-amber)),
+      repeating-linear-gradient(90deg, var(--ar-control) 0 1px, transparent 1px 7px),
+      linear-gradient(var(--ar-line), var(--ar-line));
+    background-position: left bottom, 40px bottom, right bottom, left bottom;
+    background-repeat: no-repeat;
+    background-size: 34px 2px, 5px 2px, min(15%, 71px) 4px, 100% 1px;
+  }
+
+  body.arc-relay-signal .markdown-rendered :where(h1, h2, h3) {
+    letter-spacing: -0.015em;
+  }
+
+  body.arc-relay-signal .markdown-rendered :where(a.internal-link, a.external-link) {
+    text-underline-offset: 0.17em;
+  }
+
+  /* stylelint-disable-next-line selector-class-pattern -- Native CodeMirror and HyperMD class names. */
+  body.arc-relay-signal .markdown-source-view .cm-activeLine:not(.HyperMD-codeblock) {
+    background-color: var(--ar-wash);
+  }
+
+  body.arc-relay-signal .markdown-rendered pre {
+    box-shadow: inset 0 0 0 1px var(--ar-line);
+  }
+
+  body.arc-relay-signal .status-bar {
+    background-image: linear-gradient(90deg, var(--ar-amber) 0 5px, transparent 5px 8px, var(--ar-control) 8px);
+    background-size: 25px 1px;
+    background-repeat: no-repeat;
+    background-position: 10px top;
+  }
+
+  /* A fixed, purely decorative dial in the empty pane only. */
+  body.arc-relay-signal .workspace-leaf-content[data-type="empty"] .empty-state-title::before {
+    content: "";
+    display: block;
+    margin: 0 auto 1em;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle, var(--ar-cyan) 0 3px, transparent 3.5px 12px, var(--ar-line) 12px 13px, transparent 13.5px),
+      radial-gradient(circle, var(--ar-paper) 0 19px, transparent 19.5px 21px, var(--ar-paper) 21.5px 30px, transparent 30.5px),
+      conic-gradient(var(--ar-cyan) 0 72deg, transparent 72deg 94deg, var(--ar-control) 94deg 184deg, transparent 184deg 190deg, var(--ar-amber) 190deg 203deg, transparent 203deg 228deg, var(--ar-line) 228deg 336deg, transparent 336deg) center / 48px 48px no-repeat,
+      repeating-conic-gradient(var(--ar-control) 0 1.5deg, transparent 1.5deg 12deg);
+  }
+
+  body.arc-relay-signal :where(.workspace-ribbon, .workspace-tab-header-container, .nav-header, .view-header, .prompt, .menu, .status-bar)
+    :where(button, .clickable-icon, [tabindex]):focus-visible,
+  body.arc-relay-signal :where(.nav-file-title, .nav-folder-title, .workspace-tab-header):focus-visible {
+    outline: 2px solid var(--ar-focus);
+    outline-offset: -2px;
+  }
+}
+
+/* Compact views keep native hit areas; no fixed-width panes or truncation. */
+body.arc-relay-signal.is-mobile {
+  --inline-title-size: 1.65em;
+  --h1-size: 1.5em;
+  --h2-size: 1.3em;
+  --metadata-padding: 0.35em;
+}
+
+@media screen and (width <= 520px) {
+  body.arc-relay-signal .workspace-leaf-content[data-type="markdown"] .inline-title {
+    background-size: 24px 2px, 4px 2px, 0 0, 100% 1px;
+    background-position: left bottom, 29px bottom, right bottom, left bottom;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.arc-relay-signal .workspace-tab-header,
+  body.arc-relay-signal .nav-file-title,
+  body.arc-relay-signal .nav-folder-title,
+  body.arc-relay-signal .prompt .suggestion-item {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  body.arc-relay-signal .workspace-tab-header.is-active,
+  body.arc-relay-signal .nav-file-title.is-active,
+  body.arc-relay-signal .prompt .suggestion-item.is-selected {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
